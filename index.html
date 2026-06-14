@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>365 Names of God</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold:       #C9A84C;
+      --gold-light: #E8D5A3;
+      --deep:       #1A1410;
+      --parchment:  #F7F0E6;
+      --ink:        #2C2416;
+      --muted:      #8C7B5E;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--deep);
+      background-image:
+        radial-gradient(ellipse at 50% 0%, #3a2a12 0%, transparent 60%),
+        radial-gradient(ellipse at 50% 100%, #2a1a08 0%, transparent 60%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'EB Garamond', Georgia, serif;
+      color: var(--parchment);
+      padding: 2rem 1.5rem;
+      user-select: none;
+    }
+
+    .halo {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(600px, 90vw);
+      height: min(600px, 90vw);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,168,76,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: min(520px, 100%);
+      text-align: center;
+    }
+
+    .eyebrow {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 2.5rem;
+    }
+
+    /* Progress ring */
+    .progress-ring-wrap {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 2rem;
+    }
+    .progress-ring-wrap svg { transform: rotate(-90deg); }
+    circle.track { fill: none; stroke: #3a2e1e; stroke-width: 3; }
+    circle.fill  { fill: none; stroke: var(--gold); stroke-width: 3;
+                   stroke-linecap: round; transition: stroke-dashoffset 0.5s ease; }
+
+    /* Previous names (faded, above current) */
+    .prev-names {
+      min-height: 4.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.35rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .prev-name {
+      font-family: 'Cinzel', serif;
+      font-weight: 400;
+      line-height: 1.3;
+      letter-spacing: 0.04em;
+      transition: opacity 0.4s ease;
+    }
+
+    /* 2nd-most recent: more faded, smaller */
+    .prev-name.older {
+      font-size: clamp(0.75rem, 2vw, 1rem);
+      color: var(--gold-light);
+      opacity: 0.2;
+    }
+
+    /* Most recent: less faded, slightly larger */
+    .prev-name.recent {
+      font-size: clamp(0.95rem, 2.8vw, 1.3rem);
+      color: var(--gold-light);
+      opacity: 0.45;
+    }
+
+    /* Current name */
+    .name-wrap {
+      min-height: 5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .name {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.6rem, 5vw, 2.8rem);
+      font-weight: 600;
+      color: var(--gold-light);
+      line-height: 1.25;
+      letter-spacing: 0.04em;
+      transition: opacity 0.4s ease;
+    }
+
+    .name.fade { opacity: 0; }
+
+    .divider {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+      margin: 0 auto 1.5rem;
+    }
+
+    .counter {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-style: italic;
+      margin-bottom: 2rem;
+      letter-spacing: 0.05em;
+    }
+
+    /* Button row */
+    .btn-row {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .btn-nav {
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--deep);
+      background: linear-gradient(135deg, #C9A84C, #E8D5A3, #C9A84C);
+      border: none;
+      padding: 0.85rem 1.75rem;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .btn-nav:hover:not(:disabled) { opacity: 0.88; transform: translateY(-1px); }
+    .btn-nav:active:not(:disabled) { transform: translateY(0); }
+    .btn-nav:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .btn-restart {
+      display: block;
+      font-family: 'EB Garamond', serif;
+      font-size: 0.8rem;
+      font-style: italic;
+      color: var(--muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      transition: color 0.2s;
+      margin: 0 auto;
+      padding: 0.4rem;
+    }
+
+    .btn-restart:hover { color: var(--gold-light); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .name, .prev-name { transition: none; }
+      circle.fill { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="halo"></div>
+
+<div class="card">
+  <p class="eyebrow">365 Names of God</p>
+
+  <!-- Progress ring -->
+  <div class="progress-ring-wrap">
+    <svg width="64" height="64" viewBox="0 0 64 64">
+      <circle class="track" cx="32" cy="32" r="28"/>
+      <circle class="fill" cx="32" cy="32" r="28"
+              stroke-dasharray="175.93"
+              stroke-dashoffset="175.93"
+              id="ring"/>
+    </svg>
+  </div>
+
+  <!-- Previous names (faded, above current) -->
+  <div class="prev-names">
+    <p class="prev-name older" id="prevName2"></p>
+    <p class="prev-name recent" id="prevName1"></p>
+  </div>
+
+  <!-- Current name -->
+  <div class="name-wrap">
+    <p class="name" id="nameDisplay">Tap "Next Name" to begin</p>
+  </div>
+
+  <div class="divider"></div>
+  <p class="counter" id="counter">0 of 365</p>
+
+  <div class="btn-row">
+    <button class="btn-nav" id="btnPrev" onclick="prevName()" disabled>← Prev</button>
+    <button class="btn-nav" id="btnNext" onclick="nextName()">Next →</button>
+  </div>
+  <button class="btn-restart" onclick="confirmRestart()">↺ Start over</button>
+</div>
+
+<script>
+  const NAMES = [
+    "Abba, Father","Abiding","Able","Abounding and Abundant","Adequacy",
+    "Adonai, Lord and Master","Advocate","All","All-knowing","All-powerful",
+    "Almighty God","Alpha and Omega","Amen","Ancient of Days","Anointed of God",
+    "Answer","Architect and builder","Arm of the Lord","Ascended","Atonement",
+    "Author and finisher of faith","Authority","Available","Avenger","Awesome",
+    "Balm of Gilead","Banner to the people","Beautiful","Before all things",
+    "Beginning and end","Beloved Son of God","Betrothed","Blameless","Blessed hope",
+    "Blesses","Bread from heaven","Bread of life","Bridegroom","Bright morning star",
+    "Brightness of glory of God","Brother","Burden-bearer","Captain of the Lord's host",
+    "Carpenter","Chief cornerstone","Chief shepherd","Child Jesus","Choice and precious",
+    "Chosen of God","Christ Jesus our Lord","Christ the power of God","Cleansing",
+    "Comforter","Coming again","Commander of the army of the Lord","Compassionate",
+    "Complete","Confidence","Conquering","Consolation","Consuming fire","Counselor",
+    "Covenant-keeping God","Cover for sin","Creator","Crucified","Defender and defense",
+    "Deliverer","Desire of nations","Despised and rejected of men","Died and lives again",
+    "Discerner","Dominion","Door","Dwelling place","El Shaddai - All-sufficient",
+    "El Elyon - most high God","Elohim - eternal God","Elroi - God who sees","Endures",
+    "Enthroned","Eternal God","Eternal life","Ever-present","Everlasting Father",
+    "Everlasting name","Exalted","Excellent","Expected one","Faithful and true",
+    "Father of lights","Father of mercies","Father to the fatherless","First and the last",
+    "Firstborn of creation","Forerunner","Forgiveness of sin","Fortress","Foundation stone",
+    "Fountain for sin","Fragrance","Friend, friend of sinners","Full of grace and truth",
+    "Fullness","Generous","Gentle and kind","Gift of God","Giver of every good gift",
+    "Giver of life","Glorious Lord","Glory of Israel","God of all comfort","God of all grace",
+    "God of deliverances","God of glory","God of hope","God of Israel","God of love and peace",
+    "God of retribution","God of vengeance","God our Savior","God the Father","God who sees",
+    "Good","Good shepherd","Governor","Grace and gracious","Great","Great high priest",
+    "Guard and guardian of my soul","Guarantor of a better covenant","Guide",
+    "Head of the church","Head of every man","Healer","Hears","Heavenly Father",
+    "Heir of all things","Help and helper","Hiding place","High and exalted one","Holy",
+    "Holy One of Israel","Holy Spirit","Hope","Horn of salvation","Humble","Husband","I AM",
+    "Image of God","Immanuel, always with us","Immortal","Incarnate","Incorruptible",
+    "Indwelling","Infinite","Inheritance","Innocent, sinless, perfect","Intercessor",
+    "Instructor","Jealous God","Jehovah-Jireh (Provider)","Jehovah-M'Kaddesh (Sanctification)",
+    "Jehovah-Nissi (Banner)","Jehovah-Rohi (Shepherd)","Jehovah-Rophe (Healer)",
+    "Jehovah-Shammah (Ever-present)","Jehovah-Shalom (Peace)","Jehovah-Tsidkenu (Righteousness)",
+    "Jesus","Jesus Christ our Lord","Jesus of Nazareth","Jesus the Son of God","Joy",
+    "Judge of all the earth","Just one and justifier","Keeper","King eternal","King of glory",
+    "King of Israel","King of the Jews","King of kings","Lamb of God","Lamp","Lawgiver",
+    "Liberty","Life and life-giving spirit","Light","Light of the nations","Light of revelation",
+    "Light of the world","Lily of the valleys","Lion of Judah","Living bread","Living God",
+    "Living water, unfailing spring","Long-suffering","Lord God, the Almighty","Lord Jesus Christ",
+    "Lord of all","Lord of glory","Lord of the harvest","Lord of hosts","Lord of lords",
+    "Lord of the Sabbath","Love and loving","Lover of my soul","Lovingkindness","Lowly in heart",
+    "Magnificent","Maker","Majesty, majestic glory","Man Christ Jesus","Man of sorrows",
+    "Man whom God appointed","Marred, pierced, stricken, rejected","Marvelous","Mediator",
+    "Meek","Merciful","Messiah","Mighty God","Morning star","Most High God","Nailed to a cross",
+    "Name above all names","Near","Never-failing","New covenant of God","None other",
+    "Obedient Son","Offering for sin","Omnipotent","Omnipresent","Omniscient","On high forever",
+    "Only begotten Son","Only God our Savior","Only one","Only wise God","Over all","Overcomer",
+    "Paraclete","Pardons","Passover, blood of the Lamb","Patient","Peace","Perfect","Physician",
+    "Portion","Potter","Power and wisdom of God","Precious cornerstone","Priest","Prince of peace",
+    "Prophet","Propitiation for our sins","Protector","Provider","Pure and purifier",
+    "Quieter of the storm","Quick and powerful word of God","Quickener","Rabboni",
+    "Radiance of His glory","Ransom","Reconciliation","Redeemer and redemption","Refiner",
+    "Refining fire","Refuge","Reigns","Rescuer","Restorer of my soul","Resurrection and the life",
+    "Revelation","Reviving one","Rewarder and reward","Righteous one","Righteous judge",
+    "Righteousness","Risen Lord","Rock of salvation","Rock of refuge and strength",
+    "Root and offspring of David","Rose of Sharon","Ruler","Salvation","Same","Sanctuary",
+    "Sanctification","Satisfaction","Scepter","Searches hearts and minds","Security",
+    "Seed of Abraham","Seeker","Sent","Servant of God","Shade","Shadow of the Almighty",
+    "Shelter","Shepherd","Shield","Sin-bearing sacrifice","Slow to anger","Son of David",
+    "Son of God","Son of the Highest","Son of Man","Son of righteousness","Song","Source",
+    "Sovereign","Spirit of adoption","Spirit of counsel and power","Spirit of the Father",
+    "Spirit of God","Spirit of grace","Spirit of holiness","Spirit of the Lord","Spirit of truth",
+    "Spotless, unblemished","Stay","Steadfast","Strength","Strong deliverer","Stronghold",
+    "Suffering servant","Sufficient","Sun and shield","Sun of righteousness","Sure and our surety",
+    "Sustainer","Teacher from God","Tower of strength","True God","True light","True riches",
+    "Trustworthy","Truth","Unchanging","Understanding","Uniter","Unsearchable","Unspeakable gift",
+    "Upholder of all things","Upright One","Vengeance","Very present help","Victorious warrior",
+    "Victory","Vindicator","Vine and vinedresser","Voice of the Lord","Wall of fire","Way",
+    "Witness to the peoples","Wonderful Counselor","Word of God","Word of life","Works wonders",
+    "Worthy","Yahweh","Yesterday and forever the same","Zealous","Zion's righteous King"
+  ];
+
+  const TOTAL = NAMES.length;
+  const CIRCUMFERENCE = 2 * Math.PI * 28;
+
+  // history: array of names shown so far (in order)
+  // cursor: index into history of what's currently displayed (-1 = not started)
+  let shuffled = [];
+  let history  = [];
+  let cursor   = -1;
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function init() {
+    shuffled = shuffle(NAMES);
+    history  = [];
+    cursor   = -1;
+    renderDisplay();
+  }
+
+  function renderDisplay() {
+    const started = cursor >= 0;
+    const currentName = started ? history[cursor] : null;
+    const prev1 = cursor >= 1 ? history[cursor - 1] : null;
+    const prev2 = cursor >= 2 ? history[cursor - 2] : null;
+
+    // Current name
+    const nameEl = document.getElementById('nameDisplay');
+    nameEl.textContent = currentName || 'Tap "Next Name" to begin';
+
+    // Previous names
+    document.getElementById('prevName1').textContent = prev1 || '';
+    document.getElementById('prevName2').textContent = prev2 || '';
+
+    // Counter
+    const shown = cursor + 1; // 0 if not started
+    const isDone = started && cursor === history.length - 1 && history.length === TOTAL;
+    if (isDone) {
+      document.getElementById('counter').textContent = 'Complete — Hallelujah!';
+    } else {
+      document.getElementById('counter').textContent = (started ? shown : 0) + ' of ' + TOTAL;
+    }
+
+    // Ring
+    const ringCount = started ? shown : 0;
+    const offset = CIRCUMFERENCE - (ringCount / TOTAL) * CIRCUMFERENCE;
+    document.getElementById('ring').style.strokeDashoffset = offset;
+
+    // Prev button: enabled if we can go back
+    document.getElementById('btnPrev').disabled = cursor <= 0;
+
+    // Next button: disabled only if we've shown all 365 and are at the end
+    const atEnd = history.length === TOTAL && cursor === TOTAL - 1;
+    const btnNext = document.getElementById('btnNext');
+    btnNext.disabled = atEnd;
+    btnNext.textContent = atEnd ? 'All done!' : 'Next →';
+  }
+
+  function nextName() {
+    // If cursor is behind the end of history, just advance cursor
+    if (cursor < history.length - 1) {
+      cursor++;
+      animateName(renderDisplay);
+      return;
+    }
+    // Otherwise draw a new name
+    if (history.length >= TOTAL) return;
+    const name = shuffled[history.length];
+    history.push(name);
+    cursor++;
+    animateName(renderDisplay);
+  }
+
+  function prevName() {
+    if (cursor <= 0) return;
+    cursor--;
+    animateName(renderDisplay);
+  }
+
+  function animateName(cb) {
+    const el = document.getElementById('nameDisplay');
+    el.style.opacity = '0';
+    setTimeout(() => {
+      cb();
+      el.style.opacity = '1';
+    }, 200);
+  }
+
+  function confirmRestart() {
+    if (cursor < 0 && history.length === 0) return;
+    const ok = confirm('Start over from the beginning? This will reset and reshuffle all 365 names.');
+    if (ok) init();
+  }
+
+  // Smooth opacity transition on name element
+  document.getElementById('nameDisplay').style.transition = 'opacity 0.35s ease';
+
+  init();
+</script>
+</body>
+</html>
